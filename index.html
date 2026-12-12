@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#242c21">
+  <meta name="description" content="친구와 농장을 키우는 애프터팜. 휴대폰을 가로로 돌리고 시작해 보세요.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="애프터팜">
+  <link rel="icon" type="image/png" sizes="192x192" href="TemplateData/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="TemplateData/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="TemplateData/game.css">
+  <title>애프터팜</title>
+</head>
+<body>
+  <main id="shell" aria-label="애프터팜">
+    <div id="play-area">
+      <canvas id="unity-canvas" width="1280" height="720" tabindex="-1" aria-label="애프터팜 게임 화면">
+        이 브라우저에서는 게임 화면을 그릴 수 없어요.
+      </canvas>
+    </div>
+
+    <section id="welcome" class="overlay" aria-labelledby="game-name">
+      <div class="card">
+        <img class="mark" src="TemplateData/icon-192.png" width="76" height="76" alt="">
+        <div class="intro">
+          <h1 id="game-name">애프터팜</h1>
+          <p id="tagline">나만의 농장을 키워 보세요.</p>
+        </div>
+        <div class="controls">
+          <button id="start" type="button" disabled>시작하기</button>
+          <p id="rotate-to-start" class="note" hidden>휴대폰을 가로로 돌려 주세요.</p>
+          <div id="loading" hidden>
+            <label for="progress">게임 불러오는 중 <span id="percent">0%</span></label>
+            <progress id="progress" value="0" max="100"></progress>
+          </div>
+          <p id="status" class="note" role="status" hidden></p>
+          <button id="retry" type="button" class="secondary" hidden>다시 불러오기</button>
+        </div>
+        <p id="home-tip" class="note" hidden>Safari 공유 메뉴에서 ‘홈 화면에 추가’를 누르면 아이콘으로 열 수 있어요.</p>
+        <noscript><p class="note">게임을 열려면 JavaScript를 켜 주세요.</p></noscript>
+      </div>
+    </section>
+
+    <section id="rotate" class="overlay" aria-live="polite" hidden>
+      <div class="card rotate-card">
+        <span class="rotate-mark" aria-hidden="true"></span>
+        <h2>화면을 가로로 돌려 주세요</h2>
+        <p>돌리면 이어서 플레이할 수 있어요.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const find = (id) => document.getElementById(id);
+      const canvas = find("unity-canvas");
+      const welcome = find("welcome");
+      const stage = find("play-area");
+      const start = find("start");
+      const retry = find("retry");
+      const status = find("status");
+      const loading = find("loading");
+      const orientation = find("rotate");
+      const rotateToStart = find("rotate-to-start");
+      const touchDevice = matchMedia("(hover: none) and (pointer: coarse)");
+      const vertical = matchMedia("(orientation: portrait)");
+      const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+      const appleTouch = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const buildUrl = "Build/";
+      let scriptReady = false;
+      let phase = "welcome";
+
+      find("home-tip").hidden = !(appleTouch && !installed);
+
+      function adjustOrientation() {
+        const needsRotation = (appleTouch || touchDevice.matches) && vertical.matches;
+        orientation.hidden = phase !== "playing" || !needsRotation;
+        rotateToStart.hidden = phase !== "welcome" || !needsRotation;
+        start.disabled = !scriptReady || needsRotation;
+        const playable = phase === "playing" && !needsRotation;
+        stage.inert = !playable;
+        canvas.tabIndex = playable ? 0 : -1;
+      }
+
+      window.addEventListener("resize", adjustOrientation);
+      window.visualViewport?.addEventListener("resize", adjustOrientation);
+      vertical.addEventListener?.("change", adjustOrientation);
+      canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+      retry.addEventListener("click", () => location.reload());
+      canvas.addEventListener("webglcontextlost", () => {
+        if (phase === "playing") showError("그래픽 연결이 끊겼어요. 다른 탭을 닫고 다시 불러와 주세요.");
+      });
+
+      function showError(message, detail) {
+        if (detail) console.error("Afterfarm Web:", detail);
+        phase = "error";
+        welcome.hidden = false;
+        start.hidden = true;
+        loading.hidden = true;
+        rotateToStart.hidden = true;
+        status.textContent = message;
+        status.hidden = false;
+        retry.hidden = false;
+        adjustOrientation();
+        retry.focus({ preventScroll: true });
+      }
+
+      function updateProgress(value) {
+        const percentage = Math.min(100, Math.max(0, Math.round(value * 100)));
+        find("progress").value = percentage;
+        find("percent").textContent = percentage + "%";
+      }
+
+      const config = {
+        dataUrl: buildUrl + "a031e7640db69a8c535ff4076b0a220d.data.unityweb",
+        frameworkUrl: buildUrl + "69f4c9ce6221340f0542a9ff06454d1b.framework.js.unityweb",
+        codeUrl: buildUrl + "129b6411d76ad92ddb100f1f899a0d9c.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Afterfarm",
+        productName: "애프터팜",
+        productVersion: "0.5.4",
+        // Keep the canvas full-size in CSS and limit the Retina framebuffer on mobile.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, appleTouch || touchDevice.matches ? 1.35 : 1.75),
+        showBanner(message, type) {
+          if (type === "error") console.error("Afterfarm Web:", message);
+          else if (type === "warning") console.warn("Afterfarm Web:", message);
+        }
+      };
+
+
+      const originalFetch = window.fetch.bind(window);
+      const dataFile = new URL(config.dataUrl, document.baseURI).href;
+      const chunks = [["af0a9f0c2944eae5b5be2309.bin", 8388608], ["fc8bb3eca9986257f7e26291.bin", 8388608], ["3d7a7f6be08e15bda793256a.bin", 8388608], ["456968b94dcde21fff4ece44.bin", 8388608], ["06421b3dc5279b5ac054f64f.bin", 8388608], ["5d8584f0d753d803e155e223.bin", 8388608], ["c50e1d9013ff253fdad733f9.bin", 8388608], ["baa2efab4381de3639dadf15.bin", 1638802]];
+      window.fetch = (request, options) => {
+        const url = request instanceof Request ? request.url : new URL(request, document.baseURI).href;
+        if (url !== dataFile) return originalFetch(request, options);
+        let next = 0;
+        const body = new ReadableStream({
+          async pull(controller) {
+            const [part, expected] = chunks[next++];
+            const response = await originalFetch(buildUrl + part);
+            if (!response.ok) throw new Error("게임 데이터 다운로드 실패 " + response.status);
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            if (bytes.length !== expected) throw new Error("게임 데이터를 다시 받아 주세요.");
+            controller.enqueue(bytes);
+            if (next === chunks.length) controller.close();
+          }
+        });
+        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60359058)}});
+        Object.defineProperty(response, "url", {value:dataFile});
+        return Promise.resolve(response);
+      };
+      start.addEventListener("click", () => {
+        if (phase !== "welcome" || start.disabled) return;
+        phase = "loading";
+        start.hidden = true;
+        rotateToStart.hidden = true;
+        find("home-tip").hidden = true;
+        find("tagline").textContent = "게임에서 화면을 한 번 누르면 소리가 켜져요.";
+        loading.hidden = false;
+        updateProgress(0);
+        createUnityInstance(canvas, config, updateProgress).then(() => {
+          phase = "playing";
+          welcome.hidden = true;
+          adjustOrientation();
+          if (!stage.inert) canvas.focus({ preventScroll: true });
+        }).catch((error) => {
+          showError("게임을 열지 못했어요. 다른 탭을 닫고 최신 Safari나 Chrome에서 다시 시도해 보세요.", error);
+        });
+      });
+
+      if (location.protocol === "file:") {
+        showError("이 파일을 직접 열 수 없어요. 웹 서버에서 열어 주세요.");
+        return;
+      }
+      if (!window.WebAssembly || !window.WebGL2RenderingContext) {
+        showError("이 브라우저는 게임에 필요한 그래픽 기능을 지원하지 않아요.");
+        return;
+      }
+      const loader = document.createElement("script");
+      loader.src = buildUrl + "1e008c6556a902a721373d8e4cead2c5.loader.js";
+      loader.async = true;
+      loader.onload = () => {
+        scriptReady = typeof createUnityInstance === "function";
+        if (!scriptReady) {
+          showError("게임 파일을 읽지 못했어요. 다시 불러와 주세요.");
+          return;
+        }
+        adjustOrientation();
+      };
+      loader.onerror = () => showError("게임 파일을 내려받지 못했어요. 인터넷 연결을 확인해 주세요.");
+      document.body.appendChild(loader);
+      adjustOrientation();
+    })();
+  </script>
+</body>
+</html>
