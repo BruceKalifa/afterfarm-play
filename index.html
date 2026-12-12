@@ -116,13 +116,13 @@
       }
 
       const config = {
-        dataUrl: buildUrl + "a031e7640db69a8c535ff4076b0a220d.data.unityweb",
-        frameworkUrl: buildUrl + "69f4c9ce6221340f0542a9ff06454d1b.framework.js.unityweb",
-        codeUrl: buildUrl + "129b6411d76ad92ddb100f1f899a0d9c.wasm.unityweb",
+        dataUrl: buildUrl + "d86d0d6b2937651db895e1f81cdce5ad.data.unityweb",
+        frameworkUrl: buildUrl + "f5ac0c9acb3a9510013933d8ea781f2a.framework.js.unityweb",
+        codeUrl: buildUrl + "43bf9b0e2f4156833dbf8c2ffd665a1e.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Afterfarm",
         productName: "애프터팜",
-        productVersion: "0.5.4",
+        productVersion: "0.5.5",
         // Keep the canvas full-size in CSS and limit the Retina framebuffer on mobile.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, appleTouch || touchDevice.matches ? 1.35 : 1.75),
         showBanner(message, type) {
@@ -131,10 +131,9 @@
         }
       };
 
-
       const originalFetch = window.fetch.bind(window);
       const dataFile = new URL(config.dataUrl, document.baseURI).href;
-      const chunks = [["af0a9f0c2944eae5b5be2309.bin", 8388608], ["fc8bb3eca9986257f7e26291.bin", 8388608], ["3d7a7f6be08e15bda793256a.bin", 8388608], ["456968b94dcde21fff4ece44.bin", 8388608], ["06421b3dc5279b5ac054f64f.bin", 8388608], ["5d8584f0d753d803e155e223.bin", 8388608], ["c50e1d9013ff253fdad733f9.bin", 8388608], ["baa2efab4381de3639dadf15.bin", 1638802]];
+      const chunks = [["6259cf3439d719c115be221f.bin", 8388608], ["7158ab0206f4587ff6b9cc63.bin", 8388608], ["6bca42c8df9957de9298a619.bin", 8388608], ["aa3bb129749d1f4cdc15921f.bin", 8388608], ["bb691fdc1ed715273375178c.bin", 8388608], ["b682bdb6f8fb6773a2dd7c40.bin", 8388608], ["c6a5bc43dde4028e5ae824b6.bin", 8388608], ["e597679b6d5551d4f5aa2a75.bin", 1391533]];
       window.fetch = (request, options) => {
         const url = request instanceof Request ? request.url : new URL(request, document.baseURI).href;
         if (url !== dataFile) return originalFetch(request, options);
@@ -150,7 +149,7 @@
             if (next === chunks.length) controller.close();
           }
         });
-        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60359058)}});
+        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60111789)}});
         Object.defineProperty(response, "url", {value:dataFile});
         return Promise.resolve(response);
       };
@@ -182,7 +181,7 @@
         return;
       }
       const loader = document.createElement("script");
-      loader.src = buildUrl + "1e008c6556a902a721373d8e4cead2c5.loader.js";
+      loader.src = buildUrl + "2f27a5f740d4d3d41c174c041684fd84.loader.js";
       loader.async = true;
       loader.onload = () => {
         scriptReady = typeof createUnityInstance === "function";
