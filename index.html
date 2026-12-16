@@ -116,13 +116,13 @@
       }
 
       const config = {
-        dataUrl: buildUrl + "150b2b6ab59ac5093a10f419708b81d2.data.unityweb",
-        frameworkUrl: buildUrl + "4db05112420bec366e3a4fafada11c9c.framework.js.unityweb",
-        codeUrl: buildUrl + "31f2b56f92dc5635bc53c7f3b8a2e8da.wasm.unityweb",
+        dataUrl: buildUrl + "e8785f8201b1356cc48af047dd45db23.data.unityweb",
+        frameworkUrl: buildUrl + "3562d4d286f31815316702f94787d96a.framework.js.unityweb",
+        codeUrl: buildUrl + "f6aa057d830377d7b5b13e6c068b461d.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Afterfarm",
         productName: "애프터팜",
-        productVersion: "0.5.6",
+        productVersion: "0.5.7",
         // Keep the canvas full-size in CSS and limit the Retina framebuffer on mobile.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, appleTouch || touchDevice.matches ? 1.35 : 1.75),
         showBanner(message, type) {
@@ -131,9 +131,21 @@
         }
       };
 
+      // 게임 서버 주소: 같은 폴더의 server.json. 주소가 바뀌면 이 파일만 고치면 된다. 없으면 빌드에 든 주소를 쓴다.
+      const readServer = async () => {
+        try {
+          const response = await fetch("server.json", { cache: "no-store" });
+          if (!response.ok) return;
+          const address = new URL((await response.json()).server);
+          if (address.protocol === "https:") window.afterfarmServer = address.origin;
+        } catch (error) {
+          console.warn("Afterfarm Web: server.json", error);
+        }
+      };
+
       const originalFetch = window.fetch.bind(window);
       const dataFile = new URL(config.dataUrl, document.baseURI).href;
-      const chunks = [["cb6d3015ff7bbc2bf4043768.bin", 8388608], ["37d6e2ceab1dc92b9bdf6798.bin", 8388608], ["128e4645bb2d7020b41a1601.bin", 8388608], ["2719c52866b64f2e20a8e787.bin", 8388608], ["a53162150fe51b892ec29678.bin", 8388608], ["408760aaf9fa934597ba3558.bin", 8388608], ["054b44ae58f2ac556b13cfdd.bin", 8388608], ["6924802e687125a7ac2876b5.bin", 1405567]];
+      const chunks = [["9a6a3f7cfc53f3ec5135aedf.bin", 8388608], ["5431612e574e9c3753376a14.bin", 8388608], ["2ebbb56d91bceb5282d5e1fb.bin", 8388608], ["0084854412d7e7fdbd3e7063.bin", 8388608], ["f0e5945df0d50a21d34f7e20.bin", 8388608], ["34195a7da33deb817631162a.bin", 8388608], ["58967ea21d0e94701ca624a7.bin", 8388608], ["c36deb8e3d7aae7c891f1e87.bin", 1413307]];
       window.fetch = (request, options) => {
         const url = request instanceof Request ? request.url : new URL(request, document.baseURI).href;
         if (url !== dataFile) return originalFetch(request, options);
@@ -149,10 +161,11 @@
             if (next === chunks.length) controller.close();
           }
         });
-        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60125823)}});
+        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60133563)}});
         Object.defineProperty(response, "url", {value:dataFile});
         return Promise.resolve(response);
       };
+
       start.addEventListener("click", () => {
         if (phase !== "welcome" || start.disabled) return;
         phase = "loading";
@@ -162,7 +175,7 @@
         find("tagline").textContent = "게임에서 화면을 한 번 누르면 소리가 켜져요.";
         loading.hidden = false;
         updateProgress(0);
-        createUnityInstance(canvas, config, updateProgress).then(() => {
+        readServer().then(() => createUnityInstance(canvas, config, updateProgress)).then(() => {
           phase = "playing";
           welcome.hidden = true;
           adjustOrientation();
@@ -181,7 +194,7 @@
         return;
       }
       const loader = document.createElement("script");
-      loader.src = buildUrl + "a5f6201327a518a4fb3022f125ce9151.loader.js";
+      loader.src = buildUrl + "186d0415843f4d892f8f08030888c113.loader.js";
       loader.async = true;
       loader.onload = () => {
         scriptReady = typeof createUnityInstance === "function";
