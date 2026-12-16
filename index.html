@@ -54,6 +54,25 @@
   </main>
 
   <script>
+    // 다른 탭을 보면 브라우저가 그리기를 멈춰 게임이 통째로 얼고, 서버는 계속 "접속 중"으로 봐 좀비에게 쓰러졌다 (12-17).
+    // 그리기가 1초 넘게 멎으면 1초에 한 번씩 대신 돌려 "자리 비움"을 알리고 연결을 지킨다.
+    (() => {
+      const real = window.requestAnimationFrame.bind(window), cancel = window.cancelAnimationFrame.bind(window);
+      const waiting = new Map(); let last = performance.now();
+      window.requestAnimationFrame = cb => {
+        const id = real(t => { waiting.delete(id); last = performance.now(); cb(t); });
+        waiting.set(id, cb);
+        return id;
+      };
+      window.cancelAnimationFrame = id => { waiting.delete(id); cancel(id); };
+      setInterval(() => {
+        const now = performance.now();
+        if (!waiting.size || now - last < (document.hidden ? 900 : 1500)) return;
+        last = now;
+        const list = [...waiting]; waiting.clear();
+        for (const [id, cb] of list) { cancel(id); cb(now); }
+      }, 1000);
+    })();
     (() => {
       const find = (id) => document.getElementById(id);
       const canvas = find("unity-canvas");
@@ -117,13 +136,13 @@
       }
 
       const config = {
-        dataUrl: buildUrl + "c7ddc6285472f46b3552fb0aefd543b9.data.unityweb",
-        frameworkUrl: buildUrl + "a3a18b5bec86e7ccc949adb0d53d10cd.framework.js.unityweb",
-        codeUrl: buildUrl + "95021c8df91def268ef7517de76e9112.wasm.unityweb",
+        dataUrl: buildUrl + "0c11b52d40551d5206e83ba12e84b53d.data.unityweb",
+        frameworkUrl: buildUrl + "609c81a31ce39a738403f7f255810920.framework.js.unityweb",
+        codeUrl: buildUrl + "2f6ef6aab73c0cc78921594092eefe20.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Afterfarm",
         productName: "애프터팜",
-        productVersion: "0.5.9",
+        productVersion: "0.5.10",
         // Keep the canvas full-size in CSS and limit the Retina framebuffer on mobile.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, appleTouch || touchDevice.matches ? 1.35 : 1.75),
         showBanner(message, type) {
@@ -146,7 +165,7 @@
 
       const originalFetch = window.fetch.bind(window);
       const dataFile = new URL(config.dataUrl, document.baseURI).href;
-      const chunks = [["9269b137667f97b8b9e843bd.bin", 8388608], ["6e12d83856352e9b95aff2b6.bin", 8388608], ["7bfb31287598387406853d67.bin", 8388608], ["18045868d4fd26c9fb651197.bin", 8388608], ["cfa0043832e5be2523abe968.bin", 8388608], ["2f48eaf77945be1c4367edcf.bin", 8388608], ["f1a208c30d1c6dab68153399.bin", 8388608], ["e54d46826c3b42668694dc14.bin", 1411540]];
+      const chunks = [["5799187d65ce2ba6527e5287.bin", 8388608], ["a71f353284d78298fe496533.bin", 8388608], ["d28a99576e5e67f9b979d2a6.bin", 8388608], ["06e94fa10b90fafb14d59136.bin", 8388608], ["26777e242825b32c9f6c9e77.bin", 8388608], ["9227dad2de934c024ad23491.bin", 8388608], ["7cda7464d156cc80e566188e.bin", 8388608], ["8012ba8777ca1a7dc703757c.bin", 1408291]];
       window.fetch = (request, options) => {
         const url = request instanceof Request ? request.url : new URL(request, document.baseURI).href;
         if (url !== dataFile) return originalFetch(request, options);
@@ -162,7 +181,7 @@
             if (next === chunks.length) controller.close();
           }
         });
-        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60131796)}});
+        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60128547)}});
         Object.defineProperty(response, "url", {value:dataFile});
         return Promise.resolve(response);
       };
@@ -201,7 +220,7 @@
       }
       probe.getExtension("WEBGL_lose_context")?.loseContext(); // 시험용 화면은 바로 돌려준다
       const loader = document.createElement("script");
-      loader.src = buildUrl + "09db6279b9ea506ee42502e5be7d3c45.loader.js";
+      loader.src = buildUrl + "9ccdf8c968fd4f8f68d29c9cc5a4b8ca.loader.js";
       loader.async = true;
       loader.onload = () => {
         scriptReady = typeof createUnityInstance === "function";
