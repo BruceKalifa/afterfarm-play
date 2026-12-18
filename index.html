@@ -136,13 +136,13 @@
       }
 
       const config = {
-        dataUrl: buildUrl + "9fa29c03fb995273b22d423d8c474be3.data.unityweb",
+        dataUrl: buildUrl + "ad96691df5af40e5f554405ecf275299.data.unityweb",
         frameworkUrl: buildUrl + "35f6988c8258d8a16a8e6fa9568b15ee.framework.js.unityweb",
-        codeUrl: buildUrl + "d4657d06624ca8f01b851143a95e1ff1.wasm.unityweb",
+        codeUrl: buildUrl + "4d3808e4702c45614824847cf3d905fc.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Afterfarm",
         productName: "애프터팜",
-        productVersion: "0.5.17",
+        productVersion: "0.5.18",
         // Keep the canvas full-size in CSS and limit the Retina framebuffer on mobile.
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, appleTouch || touchDevice.matches ? 1.35 : 1.75),
         showBanner(message, type) {
@@ -165,7 +165,7 @@
 
       const originalFetch = window.fetch.bind(window);
       const dataFile = new URL(config.dataUrl, document.baseURI).href;
-      const chunks = [["0601a5432350cb024ce2b186.bin", 8388608], ["c0a878a3b2b6b12b6c31d084.bin", 8388608], ["9d3c8ada6a66ef6ebc6af7cf.bin", 8388608], ["7c285e08ed7d923c22d646c5.bin", 8388608], ["c93e5b5793d67f9e715062ab.bin", 8388608], ["e8052c81dd4ab70897347699.bin", 8388608], ["86339d32d5612409965e7972.bin", 8388608], ["1a1468dde8c0bbf687e87061.bin", 1412336]];
+      const chunks = [["7c68174de54d4e67cb6b052d.bin", 8388608], ["c0a878a3b2b6b12b6c31d084.bin", 8388608], ["9d3c8ada6a66ef6ebc6af7cf.bin", 8388608], ["7c285e08ed7d923c22d646c5.bin", 8388608], ["c93e5b5793d67f9e715062ab.bin", 8388608], ["e8052c81dd4ab70897347699.bin", 8388608], ["57d3e541206419729845efca.bin", 8388608], ["2c08bb6ad8f7a946f2d4fa52.bin", 1412928]];
       window.fetch = (request, options) => {
         const url = request instanceof Request ? request.url : new URL(request, document.baseURI).href;
         if (url !== dataFile) return originalFetch(request, options);
@@ -181,7 +181,7 @@
             if (next === chunks.length) controller.close();
           }
         });
-        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60132592)}});
+        const response = new Response(body, {headers:{"Content-Type":"application/octet-stream","Content-Length":String(60133184)}});
         Object.defineProperty(response, "url", {value:dataFile});
         return Promise.resolve(response);
       };
@@ -220,7 +220,7 @@
       }
       probe.getExtension("WEBGL_lose_context")?.loseContext(); // 시험용 화면은 바로 돌려준다
       const loader = document.createElement("script");
-      loader.src = buildUrl + "5b547f6eb809497616cb3910f6238f9e.loader.js";
+      loader.src = buildUrl + "4280fa27200659bd41adc1fc62467440.loader.js";
       loader.async = true;
       loader.onload = () => {
         scriptReady = typeof createUnityInstance === "function";
